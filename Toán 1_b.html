@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Violympic Toán Lớp 1</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#eef6ff;
+    padding:20px;
+}
+.container{
+    max-width:600px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+}
+h1{text-align:center;}
+.timer{
+    text-align:center;
+    color:red;
+    font-size:18px;
+    margin-bottom:10px;
+}
+.progress{text-align:center;margin-bottom:10px;}
+.answers label{
+    display:block;
+    font-size:18px;
+    margin:8px 0;
+}
+button{
+    padding:10px 20px;
+    font-size:16px;
+    background:#3498db;
+    color:white;
+    border:none;
+    border-radius:6px;
+}
+button:disabled{background:gray;}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- NHẬP MÃ -->
+<div id="login">
+    <h1>🔐 VÀO BÀI THI</h1>
+    <p>Nhập mã dự thi:</p>
+    <input id="accessCode">
+    <br><br>
+    <button onclick="checkCode()">Bắt đầu</button>
+    <p id="error" style="color:red;"></p>
+</div>
+
+<!-- BÀI THI -->
+<div id="quizBox" class="hidden">
+<h1>VIOLYMPIC TOÁN LỚP 1</h1>
+
+<div class="timer">
+⏱️ Thời gian còn lại: <span id="time">1800</span> giây
+</div>
+
+<div class="progress">
+Câu <span id="current">1</span> / 30
+</div>
+
+<div id="question" style="font-size:22px;"></div>
+<div class="answers" id="answers"></div>
+
+<div style="text-align:center;margin-top:15px">
+<button id="nextBtn" onclick="nextQuestion()" disabled>Tiếp theo</button>
+</div>
+</div>
+
+</div>
+
+<script>
+const CODE = "TTV-BXGBMW";
+const POINT = 10;
+
+// 30 CÂU TOÁN KHÁC NHAU
+let questions = [
+{q:"2 + 3 = ?",a:["4","5","6"],c:1},
+{q:"5 + 4 = ?",a:["8","9","10"],c:1},
+{q:"6 + 2 = ?",a:["7","8","9"],c:1},
+{q:"7 + 3 = ?",a:["9","10","11"],c:1},
+{q:"9 + 1 = ?",a:["8","9","10"],c:2},
+{q:"4 + 5 = ?",a:["8","9","10"],c:1},
+{q:"8 + 1 = ?",a:["7","8","9"],c:2},
+{q:"10 + 0 = ?",a:["0","10","1"],c:1},
+{q:"6 - 2 = ?",a:["3","4","5"],c:1},
+{q:"5 - 3 = ?",a:["1","2","3"],c:1},
+{q:"7 - 4 = ?",a:["2","3","4"],c:1},
+{q:"9 - 5 = ?",a:["3","4","5"],c:1},
+{q:"8 - 6 = ?",a:["1","2","3"],c:1},
+{q:"10 - 7 = ?",a:["2","3","4"],c:1},
+{q:"6 - 1 = ?",a:["4","5","6"],c:1},
+{q:"Số liền sau của 4 là?",a:["3","5","6"],c:1},
+{q:"Số liền trước của 6 là?",a:["4","5","7"],c:1},
+{q:"Số lớn hơn 7 là?",a:["6","7","8"],c:2},
+{q:"Số bé hơn 5 là?",a:["4","5","6"],c:0},
+{q:"Số lớn nhất là?",a:["3","7","5"],c:1},
+{q:"Số bé nhất là?",a:["2","6","4"],c:0},
+{q:"3 + 3 = ?",a:["5","6","7"],c:1},
+{q:"4 + 4 = ?",a:["7","8","9"],c:1},
+{q:"9 - 3 = ?",a:["5","6","7"],c:1},
+{q:"8 - 3 = ?",a:["4","5","6"],c:1},
+{q:"5 + 0 = ?",a:["0","5","1"],c:1},
+{q:"0 + 7 = ?",a:["0","6","7"],c:2},
+{q:"10 - 0 = ?",a:["10","0","1"],c:0},
+{q:"Số đứng giữa 4 và 6 là?",a:["3","5","7"],c:1},
+{q:"2 + 5 = ?",a:["6","7","8"],c:1}
+];
+
+let index=0, correct=0, wrong=0;
+let timeLeft=1800, timer;
+
+function checkCode(){
+    if(document.getElementById("accessCode").value.trim()===CODE){
+        document.getElementById("login").classList.add("hidden");
+        document.getElementById("quizBox").classList.remove("hidden");
+        startTimer();
+        showQuestion();
+    }else{
+        document.getElementById("error").innerText="❌ Mã không đúng!";
+    }
+}
+
+function showQuestion(){
+    document.getElementById("current").innerText=index+1;
+    document.getElementById("question").innerText=questions[index].q;
+    let html="";
+    questions[index].a.forEach((x,i)=>{
+        html+=`<label><input type="radio" name="ans" value="${i}" onchange="enableNext()"> ${x}</label>`;
+    });
+    document.getElementById("answers").innerHTML=html;
+    document.getElementById("nextBtn").disabled=true;
+}
+
+function enableNext(){
+    document.getElementById("nextBtn").disabled=false;
+}
+
+function nextQuestion(){
+    let sel=document.querySelector('input[name="ans"]:checked');
+    if(sel && parseInt(sel.value)===questions[index].c) correct++;
+    else wrong++;
+
+    index++;
+    if(index<30) showQuestion();
+    else finish();
+}
+
+function startTimer(){
+    timer=setInterval(()=>{
+        timeLeft--;
+        document.getElementById("time").innerText=timeLeft;
+        if(timeLeft<=0) finish();
+    },1000);
+}
+
+function finish(){
+    clearInterval(timer);
+    let score=correct*POINT;
+    alert(
+`🎉 KẾT QUẢ BÀI THI
+
+✔️ Câu đúng: ${correct}
+❌ Câu sai: ${wrong}
+
+🏆 Tổng điểm: ${score} / 300`
+    );
+    location.reload();
+}
+</script>
+
+</body>
+</html>
